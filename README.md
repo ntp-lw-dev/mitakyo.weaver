@@ -6,7 +6,7 @@ It is one page of plain HTML, CSS and JavaScript (`index.html`) with no build st
 
 ## Editing
 
-- **Events:** edit the `EVENTS` list near the bottom of `index.html`. Past events move to "Earlier conventions" by themselves.
+- **Events:** edit the cards in the events section of `index.html`; the comment above them lists the three statuses. A card hides itself after its `data-until` date.
 - **Colours:** edit the two blocks of variables at the top of the `<style>` section, one for each form.
 - **Gallery:** copy a `<figure>` in the gallery section and follow the comment above it. Always credit the artist.
 - **Images:** the page loads the small WebP copies in `assets/web/`. The full-size originals stay in `assets/`.
