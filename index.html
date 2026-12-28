@@ -122,6 +122,18 @@ section { min-height: calc(100svh - 64px); display: grid; align-content: center;
 .reveal { opacity: 0; transform: translateY(28px); transition: opacity .65s ease, transform .65s ease; }
 .reveal.visible { opacity: 1; transform: none; }
 
+/* ---------- Opening ----------
+   The same fade up, one piece after another, when the page opens. */
+@keyframes arrive { from { opacity: 0; transform: translateY(28px); } }
+@keyframes appear { from { opacity: 0; } }
+.bar .wrap { animation: appear .65s ease backwards; }
+.forms, .intro > * { animation: arrive .65s ease .1s backwards; }
+.intro > :nth-child(2) { animation-delay: .25s; }
+.intro > :nth-child(3) { animation-delay: .35s; }
+.intro > :nth-child(4) { animation-delay: .45s; }
+/* The script in <head> holds the opening until its pictures have loaded */
+.opening .bar .wrap, .opening .forms, .opening .intro > * { animation-play-state: paused; }
+
 /* ---------- Top bar ---------- */
 .bar {
   position: sticky; top: 0; z-index: 5;
@@ -307,7 +319,7 @@ dialog :focus-visible { outline-color: #f6cf6f; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { transition: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 </style>
 <script>
@@ -319,6 +331,13 @@ dialog :focus-visible { outline-color: #f6cf6f; }
     const hour = new Date().getHours();
     const byClock = hour >= 6 && hour < 18 ? 'mitasa' : 'kukyo';
     document.documentElement.dataset.form = ['mitasa', 'kukyo'].includes(saved) ? saved : byClock;
+
+    /* Hold the opening fade until the first pictures are ready (2 seconds at most) */
+    const root = document.documentElement, open = () => root.classList.remove('opening');
+    root.classList.add('opening');
+    setTimeout(open, 2000);
+    addEventListener('DOMContentLoaded', () =>
+      Promise.allSettled([...document.querySelectorAll('.hero img')].map(i => i.decode())).then(open));
   }
 </script>
 </head>
