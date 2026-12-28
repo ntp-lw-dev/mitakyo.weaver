@@ -114,12 +114,13 @@ h2 { width: fit-content; min-width: min(440px, 100%); }
 .icon { width: 20px; height: 20px; fill: currentColor; flex: none; }
 section { padding-block: clamp(56px, 7vw, 96px); }
 
-/* ---------- Pages ----------
-   Every section fills the screen and only the one in the middle of the screen
-   is visible. The script at the bottom marks the others "away". */
+/* Every section fills the screen */
 section { min-height: calc(100svh - 64px); display: grid; align-content: center; }
-section, footer { transition: opacity .55s ease .22s; }
-section.away, footer.away { opacity: 0; pointer-events: none; transition: opacity .28s ease; }
+
+/* ---------- Scroll reveal ----------
+   Content fades up the first time it comes into view, then stays. */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .65s ease, transform .65s ease; }
+.reveal.visible { opacity: 1; transform: none; }
 
 /* ---------- Top bar ---------- */
 .bar {
@@ -301,7 +302,6 @@ dialog :focus-visible { outline-color: #f6cf6f; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
-  section, footer { transition: opacity .4s !important; } /* a fade without movement is fine */
 }
 </style>
 <script>
@@ -612,34 +612,16 @@ dialog :focus-visible { outline-color: #f6cf6f; }
   }));
   show(root.dataset.form);
 
-  /* ---------- Pages: show the one in the middle of the screen, fade the rest ---------- */
-  const pages = [...document.querySelectorAll('main > section')], foot = document.querySelector('footer');
-  const turnPage = () => {
-    const current = pages.findLast(p => p.getBoundingClientRect().top <= innerHeight / 2) || pages[0];
-    pages.forEach(p => p.classList.toggle('away', p !== current));
-    foot.classList.toggle('away', current !== pages.at(-1));
-  };
-  /* Once a new page has faded in and scrolling pauses, finish the turn so it sits
-     neatly on screen. It only ever moves on in the direction already being scrolled. */
-  const BAR = 64;
-  let lastY = scrollY, down = true, pause = 0, touching = false;
-  const finishTurn = () => {
-    if (touching || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const page = pages.find(p => !p.classList.contains('away')).getBoundingClientRect();
-    const gap = down ? page.top - BAR : page.bottom - innerHeight;
-    if (down ? gap > 2 && gap < innerHeight / 2 : gap < -2 && gap > -innerHeight / 2) scrollBy({ top: gap, behavior: 'smooth' });
-  };
-  const settleSoon = () => { clearTimeout(pause); pause = setTimeout(finishTurn, 180); };
-  addEventListener('scroll', () => {
-    if (scrollY !== lastY) down = scrollY > lastY;
-    lastY = scrollY;
-    turnPage();
-    settleSoon();
-  }, { passive: true });
-  addEventListener('touchstart', () => { touching = true; }, { passive: true });
-  for (const end of ['touchend', 'touchcancel']) addEventListener(end, () => { touching = false; settleSoon(); }, { passive: true });
-  addEventListener('resize', turnPage);
-  turnPage();
+  /* ---------- Scroll reveal: fade up once, never fade out ---------- */
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.filter(e => e.isIntersecting).forEach((e, i) => {
+      e.target.style.transitionDelay = `${(i % 4) * .07}s`; // slight stagger between neighbours
+      e.target.classList.add('visible');
+      revealObserver.unobserve(e.target);
+    });
+  }, { threshold: .1, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.pair, .prose, .sheet, .art figure, .event-card, .socials a, #gallery h2, #events h2, #events p, #contact h2, #contact p')
+    .forEach(el => { el.classList.add('reveal'); revealObserver.observe(el); });
 
   /* ---------- Events: hide cards once they are over ---------- */
   const cards = [...document.querySelectorAll('.event-card')];
