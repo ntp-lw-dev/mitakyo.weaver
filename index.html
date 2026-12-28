@@ -202,7 +202,8 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 /* ---------- Gallery ---------- */
 #gallery h2 { margin-bottom: 32px; }
 .art { overflow-anchor: none; display: flex; flex-wrap: wrap; gap: 32px 20px; }
-.art figure { --r: 1.778; flex: var(--r) 1 calc(var(--r) * 24%); }
+.art figure { --r: 1.778; flex: var(--r) 1 calc(var(--r) * 36%); }
+.art .wide-row, .art .lead-mitasa, .art .lead-kukyo { flex-basis: calc(var(--r) * 24%); }
 .art button { display: block; width: 100%; aspect-ratio: var(--r); overflow: hidden; border-radius: 12px; }
 .art img { width: 100%; height: 100%; object-fit: cover; }
 .art figcaption { margin-top: 10px; line-height: 1.45; }
@@ -280,7 +281,7 @@ dialog :focus-visible { outline-color: #f6cf6f; }
   .intro { flex: none; gap: 16px; padding: 24px 20px 56px; }
   .split { grid-template-columns: 1fr; }
   .split .prose { order: -1; }
-  .art figure { flex-basis: 100%; }
+  .art figure, .art .wide-row, .art .lead-mitasa, .art .lead-kukyo { flex-basis: 100%; }
   .socials { grid-template-columns: 1fr 1fr; }
   .event-container { grid-template-columns: 1fr; }
 }
@@ -448,7 +449,31 @@ dialog :focus-visible { outline-color: #f6cf6f; }
         </button>
         <figcaption><b>Where did you go, Hachiko?</b>by ArtAmater (Bank)</figcaption>
       </figure>
-      <figure style="--r:1.995">
+      <figure style="--r:0.838">
+        <button type="button" data-zoom="sweet-daring-1600" data-title="Sweet daring" data-by="Makoto" aria-label="Enlarge Sweet daring">
+          <img src="assets/web/sweet-daring-1600.webp" srcset="assets/web/sweet-daring-800.webp 800w, assets/web/sweet-daring-1600.webp 1600w" sizes="(max-width: 860px) 100vw, 400px" loading="lazy" alt="Mitasa kneeling with a playful look, tongue out, in a red turtleneck and glasses">
+        </button>
+        <figcaption><b>Sweet daring</b>by Makoto</figcaption>
+      </figure>
+      <figure style="--r:1.778">
+        <button type="button" data-zoom="comeback-celebration-2000" data-title="Comeback Celebration" data-by="Prussiaca Slavik (Maple)" aria-label="Enlarge Comeback Celebration">
+          <img src="assets/web/comeback-celebration-2000.webp" srcset="assets/web/comeback-celebration-800.webp 800w, assets/web/comeback-celebration-2000.webp 2000w" sizes="(max-width: 860px) 100vw, 830px" loading="lazy" alt="Mitasa and KuKyo in red coats on a steampunk balcony, with a clock tower and airship behind them">
+        </button>
+        <figcaption><b>Comeback Celebration</b>by Prussiaca Slavik (Maple)</figcaption>
+      </figure>
+      <figure style="--r:1.778">
+        <button type="button" data-zoom="control-resonant-2000" data-title="CONTROL RESONANT" data-by="ArtAmater (Bank)" aria-label="Enlarge CONTROL RESONANT">
+          <img src="assets/web/control-resonant-2000.webp" srcset="assets/web/control-resonant-800.webp 800w, assets/web/control-resonant-2000.webp 2000w" sizes="(max-width: 860px) 100vw, 830px" loading="lazy" alt="Mitasa and KuKyo back to back in a golden ruined city, facing shadowy red figures">
+        </button>
+        <figcaption><b>CONTROL RESONANT</b>by ArtAmater (Bank)</figcaption>
+      </figure>
+      <figure style="--r:0.8">
+        <button type="button" data-zoom="heavenly-1600" data-title="HEAVENLY" data-by="ArtAmater (Bank)" aria-label="Enlarge HEAVENLY">
+          <img src="assets/web/heavenly-1600.webp" srcset="assets/web/heavenly-800.webp 800w, assets/web/heavenly-1600.webp 1600w" sizes="(max-width: 860px) 100vw, 400px" loading="lazy" alt="KuKyo wearing a golden crown of thorns and a torn white veil, in front of tall red lettering">
+        </button>
+        <figcaption><b>HEAVENLY</b>by ArtAmater (Bank)</figcaption>
+      </figure>
+      <figure class="wide-row" style="--r:1.995">
         <button type="button" data-zoom="one-seat-1851" data-title="One seat on the throne, one foot in the grave" data-by="Xi" aria-label="Enlarge One seat on the throne, one foot in the grave">
           <img src="assets/web/one-seat-1851.webp" srcset="assets/web/one-seat-800.webp 800w, assets/web/one-seat-1851.webp 1851w" sizes="(max-width: 860px) 100vw, 660px" loading="lazy" alt="KuKyo seen from behind in a dark hallway, dragging an axe">
         </button>
