@@ -64,7 +64,7 @@
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
-html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
 body {
   margin: 0; background: var(--ground); color: var(--ink);
   font: 500 17px/1.7 var(--body); overflow-x: clip;
@@ -112,7 +112,14 @@ h2 { width: fit-content; min-width: min(440px, 100%); }
 .wrap { width: min(1240px, 100% - 40px); margin-inline: auto; }
 .credit { font-size: 15px; }
 .icon { width: 20px; height: 20px; fill: currentColor; flex: none; }
-section { padding-block: clamp(64px, 9vw, 120px); }
+section { padding-block: clamp(56px, 7vw, 96px); }
+
+/* ---------- Pages ----------
+   Every section fills the screen and only the one in the middle of the screen
+   is visible. The script at the bottom marks the others "away". */
+section { min-height: calc(100svh - 64px); display: grid; align-content: center; }
+section, footer { transition: opacity .55s ease .22s; }
+section.away, footer.away { opacity: 0; pointer-events: none; transition: opacity .28s ease; }
 
 /* ---------- Top bar ---------- */
 .bar {
@@ -132,7 +139,7 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 .menu { display: none; }
 
 /* ---------- Opening screen ---------- */
-.hero { display: flex; height: clamp(560px, calc(100svh - 64px), 920px); padding: 0; }
+.hero { display: flex; align-items: center; min-height: max(560px, calc(100svh - 64px)); padding: 0; }
 .intro {
   flex: 0 0 40%; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
   gap: 22px; padding: 24px 48px 24px max(20px, (100vw - 1240px) / 2);
@@ -152,6 +159,7 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 
 .forms {
   flex: 1; display: flex; overflow: hidden; border-radius: 20px;
+  height: clamp(510px, calc(100svh - 112px), 920px);
   margin: 8px max(20px, (100vw - 1240px) / 2) 40px 0; /* lines up with the rest of the page */
 }
 .form {
@@ -193,7 +201,6 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 .pair .credit { grid-column: 1 / -1; margin-top: 12px; }
 
 /* ---------- Streams ---------- */
-#streams { padding-top: 0; }
 .sheet button { display: block; width: 100%; border-radius: 20px; overflow: hidden; }
 .sheet img { width: 100%; height: auto; }
 .sheet .credit { margin-top: 12px; }
@@ -247,6 +254,7 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 .socials span { overflow-wrap: anywhere; }
 
 /* The page ends in a meadow */
+#contact { min-height: calc(100svh - 315px); } /* leaves room for the footer on the same screen */
 footer { position: relative; padding-block: 32px 190px; }
 footer::before, footer::after {
   content: ''; position: absolute; inset: auto 0 0; height: 134px; pointer-events: none;
@@ -274,7 +282,7 @@ dialog :focus-visible { outline-color: #f6cf6f; }
     background: var(--ground); padding: 4px 20px 20px; border-bottom: 2px dashed var(--thread);
   }
   .links.open a { padding-block: 12px; font-size: 20px; }
-  .hero { flex-direction: column; height: auto; }
+  .hero { flex-direction: column; align-items: stretch; justify-content: center; min-height: calc(100svh - 64px); }
   .forms { order: -1; flex: none; height: min(58svh, 560px); margin: 4px 20px 0; }
   .form[aria-pressed="true"] { flex-grow: 2.8; }
   .form span { font-size: 14px; padding: 8px 10px; bottom: 16px; border-radius: 16px; white-space: normal; width: min-content; text-align: center; }
@@ -293,6 +301,7 @@ dialog :focus-visible { outline-color: #f6cf6f; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
+  section, footer { transition: opacity .4s !important; } /* a fade without movement is fine */
 }
 </style>
 <script>
@@ -602,6 +611,35 @@ dialog :focus-visible { outline-color: #f6cf6f; }
     try { localStorage.setItem('form', b.dataset.pick); } catch {}
   }));
   show(root.dataset.form);
+
+  /* ---------- Pages: show the one in the middle of the screen, fade the rest ---------- */
+  const pages = [...document.querySelectorAll('main > section')], foot = document.querySelector('footer');
+  const turnPage = () => {
+    const current = pages.findLast(p => p.getBoundingClientRect().top <= innerHeight / 2) || pages[0];
+    pages.forEach(p => p.classList.toggle('away', p !== current));
+    foot.classList.toggle('away', current !== pages.at(-1));
+  };
+  /* Once a new page has faded in and scrolling pauses, finish the turn so it sits
+     neatly on screen. It only ever moves on in the direction already being scrolled. */
+  const BAR = 64;
+  let lastY = scrollY, down = true, pause = 0, touching = false;
+  const finishTurn = () => {
+    if (touching || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const page = pages.find(p => !p.classList.contains('away')).getBoundingClientRect();
+    const gap = down ? page.top - BAR : page.bottom - innerHeight;
+    if (down ? gap > 2 && gap < innerHeight / 2 : gap < -2 && gap > -innerHeight / 2) scrollBy({ top: gap, behavior: 'smooth' });
+  };
+  const settleSoon = () => { clearTimeout(pause); pause = setTimeout(finishTurn, 180); };
+  addEventListener('scroll', () => {
+    if (scrollY !== lastY) down = scrollY > lastY;
+    lastY = scrollY;
+    turnPage();
+    settleSoon();
+  }, { passive: true });
+  addEventListener('touchstart', () => { touching = true; }, { passive: true });
+  for (const end of ['touchend', 'touchcancel']) addEventListener(end, () => { touching = false; settleSoon(); }, { passive: true });
+  addEventListener('resize', turnPage);
+  turnPage();
 
   /* ---------- Events: hide cards once they are over ---------- */
   const cards = [...document.querySelectorAll('.event-card')];
