@@ -1,21 +1,16 @@
-mitakyo.weaver. A Personal Bio Site
-A single-page personal biography website built with vanilla HTML, CSS, and JavaScript.
-No frameworks or libraries used beyond Font Awesome for icons and Google Fonts for typography.
+# mitakyo.weaver
 
-Sections:
-- Banner — Full-screen banner with a background illustration, name in both English and Japanese, and navigation buttons
-- About Me — Three-column layout with character reference cards on both sides and a personal bio in the centre
-- VTuber — Introduction to both VTuber personas (Mitasa & KuKyo) with model showcase images
-- Events — Convention attendance tracker with event cards showing country flag, event name, location, date, and attendance status
-- Contacts — Social media link grid covering Facebook, X, Bluesky, Twitch, YouTube, and TikTok
-- Gallery — Past commission artwork displayed in a 3-column grid with artist credits
+The personal site of Mitasa KuKyo, the Dream Weaver. Visitors switch between two forms, Mitasa (pastel dawn) and KuKyo (starry night), and the colours, art and text change with them.
 
-Features:
-- CSS variable theming system for easy colour changes
-- Scroll-reveal animations using IntersectionObserver
-- Active navigation highlight that tracks the current section
-- Responsive layout with mobile breakpoints
-- Fixed navigation bar with frosted glass backdrop effect
-- Gradient overlay system for background images
+It is one page of plain HTML, CSS and JavaScript (`index.html`) with no build step. Pushing to `main` publishes it to GitHub Pages.
 
-Built with: HTML5, CSS3, JavaScript, Font Awesome 6.7.2, Google Fonts.
+## Editing
+
+- **Events:** edit the `EVENTS` list near the bottom of `index.html`. Past events move to "Earlier conventions" by themselves.
+- **Colours:** edit the two blocks of variables at the top of the `<style>` section, one for each form.
+- **Gallery:** copy a `<figure>` in the gallery section and follow the comment above it. Always credit the artist.
+- **Images:** the page loads the small WebP copies in `assets/web/`. The full-size originals stay in `assets/`.
+
+New visitors see Mitasa from 6:00 to 18:00 in their local time and KuKyo at night. After that, the site remembers the form they picked.
+
+Fonts: Mochiy Pop One and Zen Maru Gothic from Google Fonts. Social icons: Font Awesome Free (CC BY 4.0).
