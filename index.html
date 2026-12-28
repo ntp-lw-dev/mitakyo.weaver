@@ -17,49 +17,68 @@
 /* ---------- Colours: one set for each form ---------- */
 :root {
   --ground: #f8dfe8;      /* page background */
-  --band: #cfd0f3;        /* gallery background */
   --ink: #38204f;         /* text */
   --accent: #a31c25;      /* buttons and links */
   --on-accent: #fff5f4;   /* text on buttons */
   --thread: #a9741a;      /* stitching */
+  --glow: #f8e6e800;      /* outline around the logo */
   --display: 'Mochiy Pop One', 'Arial Rounded MT Bold', sans-serif;
   --body: 'Zen Maru Gothic', 'Trebuchet MS', sans-serif;
   --card: #fff6f9; --card-line: #e5b9cd;                /* event cards */
   --yes: #17703a; --maybe: #855300; --no: #a72a2a;      /* event status */
-  /* Drawings: sketched sky, meadow, headline flowers and stars */
-  --sky: url("assets/deco/sky-dawn.svg");
-  --meadow: url("assets/deco/meadow-dawn.svg");
-  --bouquet: url("assets/deco/bouquet-dawn.svg");
-  --garland: url("assets/deco/garland-dawn.svg");
-  --flower: url("assets/deco/flower-dawn.svg");
   color-scheme: light;
 }
 :root[data-form="kukyo"] {
   --ground: #27313d;
-  --band: #3a2454;
   --ink: #f8e6e8;
   --accent: #ff9b63;
   --on-accent: #33130a;
   --thread: #f0c465;
+  --glow: #f8e6e8;
   --card: #181b22; --card-line: #46556a;
   --yes: #4ade80; --maybe: #f0c465; --no: #ff8f8f;
-  /* Drawings: sketched sky, meadow, headline flowers and stars */
-  --sky: url("assets/deco/sky-night.svg");
-  --meadow: url("assets/deco/meadow-night.svg");
-  --bouquet: url("assets/deco/bouquet-night.svg");
-  --garland: url("assets/deco/garland-night.svg");
-  --flower: url("assets/deco/flower-night.svg");
   color-scheme: dark;
 }
+
+/* ---------- Switching form ----------
+   Registering the colours lets the browser blend every one of them together. */
+@property --ground { syntax: '<color>'; inherits: true; initial-value: #0000; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #0000; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #0000; }
+@property --on-accent { syntax: '<color>'; inherits: true; initial-value: #0000; }
+@property --thread { syntax: '<color>'; inherits: true; initial-value: #0000; }
+@property --glow { syntax: '<color>'; inherits: true; initial-value: #0000; }
+@property --card { syntax: '<color>'; inherits: true; initial-value: #0000; }
+@property --card-line { syntax: '<color>'; inherits: true; initial-value: #0000; }
+@property --yes { syntax: '<color>'; inherits: true; initial-value: #0000; }
+@property --maybe { syntax: '<color>'; inherits: true; initial-value: #0000; }
+@property --no { syntax: '<color>'; inherits: true; initial-value: #0000; }
+:root {
+  --blend: .9s cubic-bezier(.6, 0, .3, 1);
+  transition: --ground var(--blend), --ink var(--blend), --accent var(--blend), --on-accent var(--blend), --thread var(--blend), --glow var(--blend), --card var(--blend), --card-line var(--blend), --yes var(--blend), --maybe var(--blend), --no var(--blend);
+}
+/* Text and pictures that belong to one form share a spot and fade into each other */
+.duo { display: grid; }
+.duo > * { grid-area: 1 / 1; transition: opacity var(--blend), visibility var(--blend); }
+[data-form="mitasa"] .for-kukyo, [data-form="kukyo"] .for-mitasa { opacity: 0; visibility: hidden; }
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 body {
-  margin: 0; background: var(--ground) var(--sky) 50% 0 / 900px; color: var(--ink);
+  margin: 0; background: var(--ground); color: var(--ink);
   font: 500 17px/1.7 var(--body); overflow-x: clip;
-  transition: background-color .6s, color .6s;
+  position: relative; isolation: isolate;
 }
+/* One sky behind the whole page. Both versions have the same layout, so
+   clouds stay put while flowers turn into stars. */
+body::before, body::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url("assets/deco/sky-dawn.svg") 50% 0 / 900px; transition: opacity var(--blend);
+}
+body::after { background-image: url("assets/deco/sky-night.svg"); }
+[data-form="mitasa"] body::after, [data-form="kukyo"] body::before,
+[data-form="mitasa"] footer::after, [data-form="kukyo"] footer::before { opacity: 0; }
 img { display: block; max-width: 100%; }
 a { color: inherit; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -68,51 +87,43 @@ ul { list-style: none; }
 h2 {
   font: 400 clamp(32px, 4.6vw, 54px)/1.15 var(--display); text-wrap: balance;
   /* thread of flowers and stars under every headline */
-  padding-bottom: 56px; background: var(--garland) 0 100% / 440px 44px no-repeat;
+  padding-bottom: 56px; background: url("assets/deco/garland.svg") 0 100% / 440px 44px no-repeat;
 }
 /* bouquet beside every headline */
 h2::after {
   content: ''; display: inline-block; width: 1.9em; height: 1.4em; margin: -.3em 0 -.3em .2em;
-  vertical-align: middle; background: var(--bouquet) center / contain no-repeat;
+  vertical-align: middle; background: url("assets/deco/bouquet.svg") center / contain no-repeat;
 }
 .title::after {
   content: ''; display: inline-block; width: 2.4em; height: 1.7em; margin: -.5em 0 -.4em .3em;
-  vertical-align: middle; background: var(--bouquet) center / contain no-repeat;
+  vertical-align: middle; background: url("assets/deco/bouquet.svg") center / contain no-repeat;
 }
 /* Each paragraph starts with a flower or a star */
-.prose p { padding-left: 38px; background: var(--flower) 0 .2em / 24px no-repeat; }
-.prose p:nth-of-type(even), .prose p.for-kukyo { background-image: url("assets/deco/star.svg"); }
+.prose p { padding-left: 38px; background: url("assets/deco/flower.svg") 0 .2em / 24px no-repeat; }
+.prose p:nth-of-type(even), .prose .duo p { background-image: url("assets/deco/star.svg"); }
 /* Clear a soft patch of sky behind text so it stays easy to read */
-h2, .prose, .intro p, .credit, #events p, footer .note, .art figcaption {
-  background-color: var(--sky-colour); box-shadow: 0 0 18px 12px var(--sky-colour);
+h2, .prose, .intro p, .socials, .credit, #events p, footer .note, .art figcaption {
+  background-color: var(--ground); box-shadow: 0 0 18px 12px var(--ground);
 }
 .intro p, .credit, #events p, .art figcaption, .note { width: fit-content; }
 .note { display: block; }
 h2 { width: fit-content; min-width: min(440px, 100%); }
-body { --sky-colour: var(--ground); }
-#gallery { --sky-colour: var(--band); }
-#contact { --sky-colour: var(--accent); }
-/* Meadow growing along the bottom edge */
-.intro, #streams, #events { background: var(--meadow) 50% 100% / 1100px auto repeat-x; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .wrap { width: min(1240px, 100% - 40px); margin-inline: auto; }
 .credit { font-size: 15px; }
 .icon { width: 20px; height: 20px; fill: currentColor; flex: none; }
 section { padding-block: clamp(64px, 9vw, 120px); }
 
-/* Text that belongs to only one form */
-[data-form="mitasa"] .for-kukyo, [data-form="kukyo"] .for-mitasa { display: none; }
-
 /* ---------- Top bar ---------- */
 .bar {
-  position: sticky; top: 0; z-index: 5; background: var(--ground);
-  transition: background-color .6s;
+  position: sticky; top: 0; z-index: 5;
+  background: linear-gradient(var(--ground) 70%, transparent);
 }
 .bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
 .switch { display: flex; border: 2px solid var(--ink); border-radius: 99px; padding: 3px; }
 .switch button {
   min-height: 38px; padding: 0 18px; border-radius: 99px;
-  font: 400 15px/1 var(--display); transition: background-color .3s, color .3s;
+  font: 400 15px/1 var(--display);
 }
 .switch [aria-pressed="true"] { background: var(--ink); color: var(--ground); }
 .links { display: flex; gap: 28px; font-weight: 700; }
@@ -128,7 +139,7 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 }
 .intro h1 { width: 100%; }
 .intro h1 img { width: min(100%, 520px); height: auto; }
-[data-form="kukyo"] .intro h1 img { filter: drop-shadow(0 0 1px #f8e6e8) drop-shadow(0 0 1px #f8e6e8); }
+.intro h1 img { filter: drop-shadow(0 0 1px var(--glow)) drop-shadow(0 0 1px var(--glow)); }
 .title { font: 400 clamp(20px, 2vw, 26px)/1.4 var(--display); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .btn {
@@ -142,7 +153,7 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 .forms { flex: 1; display: flex; }
 .form {
   position: relative; flex: 1 1 0; overflow: hidden;
-  transition: flex-grow .8s cubic-bezier(.7, 0, .2, 1);
+  transition: flex-grow var(--blend);
 }
 .form[aria-pressed="true"] { flex-grow: 3.6; cursor: default; }
 .form img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
@@ -156,7 +167,8 @@ section { padding-block: clamp(64px, 9vw, 120px); }
   background: #fff5f4; color: #38204f; border-radius: 99px; padding: 10px 18px;
   font: 400 15px/1.3 var(--display); white-space: nowrap;
 }
-.form[aria-pressed="true"] span { display: none; }
+.form span { transition: opacity .3s .6s; }
+.form[aria-pressed="true"] span { opacity: 0; transition-delay: 0s; }
 .form:focus-visible { outline-offset: -6px; }
 
 /* ---------- About ---------- */
@@ -165,7 +177,8 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 .needle path { fill: none; stroke: var(--thread); stroke-width: 4; stroke-dasharray: 16 11; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 88px); align-items: center; }
 .split h2 { margin-bottom: 24px; }
-.split p + p { margin-top: 1em; }
+.split p + p, .prose .duo { margin-top: 1em; }
+.prose .duo p { margin-top: 0; }
 .prose { max-width: 34em; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; }
 .pair button { overflow: hidden; }
@@ -175,14 +188,13 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 .pair .credit { grid-column: 1 / -1; margin-top: 12px; }
 
 /* ---------- Streams ---------- */
-#streams { padding-top: 0; padding-bottom: 220px; }
+#streams { padding-top: 0; }
 .sheet button { display: block; width: 100%; border-radius: 20px; overflow: hidden; }
 .sheet img { width: 100%; height: auto; }
 .sheet .credit { margin-top: 12px; }
 .split .btn { margin-top: 28px; }
 
 /* ---------- Gallery ---------- */
-#gallery { background: var(--band) var(--sky) 50% 0 / 900px; transition: background-color .6s; }
 #gallery h2 { margin-bottom: 32px; }
 .art { display: flex; flex-wrap: wrap; gap: 32px 20px; }
 .art figure { --r: 1.778; flex: var(--r) 1 calc(var(--r) * 24%); }
@@ -195,7 +207,6 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 [data-form="mitasa"] .art .lead-mitasa button, [data-form="kukyo"] .art .lead-kukyo button { border-radius: 20px; }
 
 /* ---------- Events ---------- */
-#events { padding-bottom: 220px; }
 .event-container { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px; }
 .event-card {
   display: grid; grid-template-columns: 48px 1fr auto; /* flag | text | status */
@@ -216,23 +227,24 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 .none { max-width: 36em; margin-top: 20px; }
 
 /* ---------- Contact ---------- */
-#contact { background: var(--accent); color: var(--on-accent); transition: background-color .6s; }
-#contact :focus-visible { outline-color: currentColor; }
 #contact p { margin-top: 12px; }
-/* swapped here so the thread stands out on the bright background */
-[data-form="mitasa"] #contact { --garland: url("assets/deco/garland-night.svg"); }
-[data-form="kukyo"] #contact { --garland: url("assets/deco/garland-dawn.svg"); }
 .socials { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 40px; margin-top: 36px; }
 .socials a {
   display: grid; grid-template-columns: 44px 1fr; align-items: center; padding-block: 18px;
-  border-top: 2px solid currentColor; text-decoration: none; line-height: 1.4;
+  border-top: 2px dashed var(--thread); text-decoration: none; line-height: 1.4;
 }
-.socials .icon { grid-row: span 2; width: 28px; height: 28px; }
+.socials .icon { grid-row: span 2; width: 28px; height: 28px; color: var(--accent); }
 .socials b { font: 400 20px/1.3 var(--display); }
 .socials a:hover b { text-decoration: underline 2px; text-underline-offset: 5px; }
 .socials span { overflow-wrap: anywhere; }
 
-footer { padding-block: 32px; }
+/* The page ends in a meadow */
+footer { position: relative; padding-block: 32px 190px; }
+footer::before, footer::after {
+  content: ''; position: absolute; inset: auto 0 0; height: 134px; pointer-events: none;
+  background: url("assets/deco/meadow-dawn.svg") 50% 100% / 1100px auto repeat-x; transition: opacity var(--blend);
+}
+footer::after { background-image: url("assets/deco/meadow-night.svg"); }
 
 /* ---------- Enlarged artwork ---------- */
 dialog {
@@ -257,7 +269,7 @@ dialog :focus-visible { outline-color: #f6cf6f; }
   .hero { flex-direction: column; height: auto; }
   .forms { order: -1; flex: none; height: min(58svh, 560px); }
   .form span { font-size: 14px; padding: 8px 12px; bottom: 16px; border-radius: 16px; white-space: normal; width: min-content; text-align: center; }
-  .intro { flex: none; gap: 16px; padding: 24px 20px 150px; }
+  .intro { flex: none; gap: 16px; padding: 24px 20px 56px; }
   .split { grid-template-columns: 1fr; }
   .split .prose { order: -1; }
   .art figure { flex-basis: 100%; }
@@ -271,7 +283,7 @@ dialog :focus-visible { outline-color: #f6cf6f; }
   .socials { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before { transition: none !important; }
+  *, *::before, *::after { transition: none !important; }
 }
 </style>
 <script>
@@ -326,8 +338,10 @@ dialog :focus-visible { outline-color: #f6cf6f; }
   <div class="intro">
     <h1><img src="assets/web/logo-1100.webp" width="1100" height="523" alt="Mitasa KuKyo"></h1>
     <p class="title">The Dream Weaver<br><span lang="ja">ミタサ・クキョウ</span></p>
-    <p class="for-mitasa">You're meeting Mitasa, the purple Siamese cat.</p>
-    <p class="for-kukyo">You're meeting KuKyo, the purple Indo-Chinese tiger.</p>
+    <div class="duo">
+      <p class="for-mitasa">You're meeting Mitasa, the purple Siamese cat.</p>
+      <p class="for-kukyo">You're meeting KuKyo, the purple Indo-Chinese tiger.</p>
+    </div>
     <div class="actions">
       <a class="btn main" href="https://www.twitch.tv/mitasa_kukyo" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-twitch"/></svg>Watch on Twitch</a>
       <a class="btn" href="#contact">Say hello</a>
@@ -377,11 +391,13 @@ dialog :focus-visible { outline-color: #f6cf6f; }
       <p>I started streaming a couple of years ago, back when I first debuted as KuKyo! Later on, with the help of OnFuwa, I was finally able to own a really good VTube model. And that is Mitasa!</p>
       <p>I mostly play story-driven games such as Dishonored, Resident Evil and Alan Wake. When I have nothing to play, I turn to online games such as Deadlock, or a little activity like drawing!</p>
       <p>I usually stream on Twitch, and sometimes on TikTok as well!</p>
-      <p class="for-mitasa"><b>Mitasa's model is by OnFuwa.</b></p>
-      <p class="for-kukyo"><b>KuKyo's model is by Jay Gallery and Kyohaku_J.</b></p>
+      <div class="duo">
+        <p class="for-mitasa"><b>Mitasa's model is by OnFuwa.</b></p>
+        <p class="for-kukyo"><b>KuKyo's model is by Jay Gallery and Kyohaku_J.</b></p>
+      </div>
       <a class="btn main" href="https://www.twitch.tv/mitasa_kukyo" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-twitch"/></svg>Watch on Twitch</a>
     </div>
-    <div class="sheet">
+    <div class="sheet duo">
       <div class="for-mitasa">
         <button type="button" data-zoom="sheet-mitasa-1300" data-title="Mitasa reference sheet" data-by="LLSM (Kurono Jetto)" aria-label="Enlarge Mitasa's reference sheet">
           <img src="assets/web/sheet-mitasa-1300.webp" width="1300" height="1000" loading="lazy" alt="Mitasa's reference sheet: front, back and two expressions">
@@ -532,8 +548,23 @@ dialog :focus-visible { outline-color: #f6cf6f; }
     root.dataset.form = form;
     picks.forEach(b => b.setAttribute('aria-pressed', b.dataset.pick === form));
   };
+  /* The gallery leads with the current form's painting, so pictures glide to their new places */
+  const figures = [...document.querySelectorAll('.art figure')];
+  const glide = change => {
+    const before = figures.map(f => f.getBoundingClientRect());
+    change();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    figures.forEach((f, i) => {
+      const a = before[i], b = f.getBoundingClientRect();
+      f.animate([
+        { transformOrigin: '0 0', transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width})` },
+        { transformOrigin: '0 0', transform: 'none' },
+      ], { duration: 900, easing: 'cubic-bezier(.6, 0, .3, 1)' });
+    });
+  };
   picks.forEach(b => b.addEventListener('click', () => {
-    show(b.dataset.pick);
+    if (b.dataset.pick === root.dataset.form) return;
+    glide(() => show(b.dataset.pick));
     try { localStorage.setItem('form', b.dataset.pick); } catch {}
   }));
   show(root.dataset.form);
