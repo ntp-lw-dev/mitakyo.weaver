@@ -26,6 +26,12 @@
   --body: 'Zen Maru Gothic', 'Trebuchet MS', sans-serif;
   --card: #fff6f9; --card-line: #e5b9cd;                /* event cards */
   --yes: #17703a; --maybe: #855300; --no: #a72a2a;      /* event status */
+  /* Drawings: sketched sky, meadow, headline flowers and stars */
+  --sky: url("assets/deco/sky-dawn.svg");
+  --meadow: url("assets/deco/meadow-dawn.svg");
+  --bouquet: url("assets/deco/bouquet-dawn.svg");
+  --garland: url("assets/deco/garland-dawn.svg");
+  --flower: url("assets/deco/flower-dawn.svg");
   color-scheme: light;
 }
 :root[data-form="kukyo"] {
@@ -37,6 +43,12 @@
   --thread: #f0c465;
   --card: #181b22; --card-line: #46556a;
   --yes: #4ade80; --maybe: #f0c465; --no: #ff8f8f;
+  /* Drawings: sketched sky, meadow, headline flowers and stars */
+  --sky: url("assets/deco/sky-night.svg");
+  --meadow: url("assets/deco/meadow-night.svg");
+  --bouquet: url("assets/deco/bouquet-night.svg");
+  --garland: url("assets/deco/garland-night.svg");
+  --flower: url("assets/deco/flower-night.svg");
   color-scheme: dark;
 }
 
@@ -44,7 +56,7 @@
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 body {
-  margin: 0; background: var(--ground); color: var(--ink);
+  margin: 0; background: var(--ground) var(--sky) 50% 0 / 900px; color: var(--ink);
   font: 500 17px/1.7 var(--body); overflow-x: clip;
   transition: background-color .6s, color .6s;
 }
@@ -53,7 +65,35 @@ a { color: inherit; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 h1, h2, p, figure, ul { margin: 0; padding: 0; }
 ul { list-style: none; }
-h2 { font: 400 clamp(32px, 4.6vw, 54px)/1.15 var(--display); text-wrap: balance; }
+h2 {
+  font: 400 clamp(32px, 4.6vw, 54px)/1.15 var(--display); text-wrap: balance;
+  /* thread of flowers and stars under every headline */
+  padding-bottom: 56px; background: var(--garland) 0 100% / 440px 44px no-repeat;
+}
+/* bouquet beside every headline */
+h2::after {
+  content: ''; display: inline-block; width: 1.9em; height: 1.4em; margin: -.3em 0 -.3em .2em;
+  vertical-align: middle; background: var(--bouquet) center / contain no-repeat;
+}
+.title::after {
+  content: ''; display: inline-block; width: 2.4em; height: 1.7em; margin: -.5em 0 -.4em .3em;
+  vertical-align: middle; background: var(--bouquet) center / contain no-repeat;
+}
+/* Each paragraph starts with a flower or a star */
+.prose p { padding-left: 38px; background: var(--flower) 0 .2em / 24px no-repeat; }
+.prose p:nth-of-type(even), .prose p.for-kukyo { background-image: url("assets/deco/star.svg"); }
+/* Clear a soft patch of sky behind text so it stays easy to read */
+h2, .prose, .intro p, .credit, #events p, footer .note, .art figcaption {
+  background-color: var(--sky-colour); box-shadow: 0 0 18px 12px var(--sky-colour);
+}
+.intro p, .credit, #events p, .art figcaption, .note { width: fit-content; }
+.note { display: block; }
+h2 { width: fit-content; min-width: min(440px, 100%); }
+body { --sky-colour: var(--ground); }
+#gallery { --sky-colour: var(--band); }
+#contact { --sky-colour: var(--accent); }
+/* Meadow growing along the bottom edge */
+.intro, #streams, #events { background: var(--meadow) 50% 100% / 1100px auto repeat-x; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .wrap { width: min(1240px, 100% - 40px); margin-inline: auto; }
 .credit { font-size: 15px; }
@@ -95,6 +135,7 @@ section { padding-block: clamp(64px, 9vw, 120px); }
   display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 24px;
   border: 2px solid var(--accent); border-radius: 99px; font-weight: 700; text-decoration: none;
 }
+.btn { background: var(--ground); }
 .btn.main { background: var(--accent); color: var(--on-accent); }
 .btn:hover { background: var(--ink); border-color: var(--ink); color: var(--ground); }
 
@@ -134,14 +175,14 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 .pair .credit { grid-column: 1 / -1; margin-top: 12px; }
 
 /* ---------- Streams ---------- */
-#streams { padding-top: 0; }
+#streams { padding-top: 0; padding-bottom: 220px; }
 .sheet button { display: block; width: 100%; border-radius: 20px; overflow: hidden; }
 .sheet img { width: 100%; height: auto; }
 .sheet .credit { margin-top: 12px; }
 .split .btn { margin-top: 28px; }
 
 /* ---------- Gallery ---------- */
-#gallery { background: var(--band); transition: background-color .6s; }
+#gallery { background: var(--band) var(--sky) 50% 0 / 900px; transition: background-color .6s; }
 #gallery h2 { margin-bottom: 32px; }
 .art { display: flex; flex-wrap: wrap; gap: 32px 20px; }
 .art figure { --r: 1.778; flex: var(--r) 1 calc(var(--r) * 24%); }
@@ -154,6 +195,7 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 [data-form="mitasa"] .art .lead-mitasa button, [data-form="kukyo"] .art .lead-kukyo button { border-radius: 20px; }
 
 /* ---------- Events ---------- */
+#events { padding-bottom: 220px; }
 .event-container { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px; }
 .event-card {
   display: grid; grid-template-columns: 48px 1fr auto; /* flag | text | status */
@@ -177,6 +219,9 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 #contact { background: var(--accent); color: var(--on-accent); transition: background-color .6s; }
 #contact :focus-visible { outline-color: currentColor; }
 #contact p { margin-top: 12px; }
+/* swapped here so the thread stands out on the bright background */
+[data-form="mitasa"] #contact { --garland: url("assets/deco/garland-night.svg"); }
+[data-form="kukyo"] #contact { --garland: url("assets/deco/garland-dawn.svg"); }
 .socials { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 40px; margin-top: 36px; }
 .socials a {
   display: grid; grid-template-columns: 44px 1fr; align-items: center; padding-block: 18px;
@@ -212,7 +257,7 @@ dialog :focus-visible { outline-color: #f6cf6f; }
   .hero { flex-direction: column; height: auto; }
   .forms { order: -1; flex: none; height: min(58svh, 560px); }
   .form span { font-size: 14px; padding: 8px 12px; bottom: 16px; border-radius: 16px; white-space: normal; width: min-content; text-align: center; }
-  .intro { flex: none; gap: 16px; padding: 24px 20px 56px; }
+  .intro { flex: none; gap: 16px; padding: 24px 20px 150px; }
   .split { grid-template-columns: 1fr; }
   .split .prose { order: -1; }
   .art figure { flex-basis: 100%; }
@@ -469,7 +514,7 @@ dialog :focus-visible { outline-color: #f6cf6f; }
 
 </main>
 
-<footer><div class="wrap">Mitasa KuKyo &copy; <span id="year">2026</span>. Artwork belongs to the artists credited beside it.</div></footer>
+<footer><div class="wrap"><span class="note">Mitasa KuKyo &copy; <span id="year">2026</span>. Artwork belongs to the artists credited beside it.</span></div></footer>
 
 <dialog id="viewer" aria-label="Artwork">
   <img id="viewer-img" alt="">
