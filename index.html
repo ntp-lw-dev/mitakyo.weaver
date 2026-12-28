@@ -150,7 +150,10 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 .btn.main { background: var(--accent); color: var(--on-accent); }
 .btn:hover { background: var(--ink); border-color: var(--ink); color: var(--ground); }
 
-.forms { flex: 1; display: flex; }
+.forms {
+  flex: 1; display: flex; overflow: hidden; border-radius: 20px;
+  margin: 8px max(20px, (100vw - 1240px) / 2) 40px 0; /* lines up with the rest of the page */
+}
 .form {
   position: relative; flex: 1 1 0; overflow: hidden;
   transition: flex-grow var(--blend);
@@ -169,6 +172,8 @@ section { padding-block: clamp(64px, 9vw, 120px); }
 }
 .form span { transition: opacity .3s .6s; }
 .form[aria-pressed="true"] span { opacity: 0; transition-delay: 0s; }
+.form:first-child { border-radius: 20px 0 0 20px; }
+.form:last-child { border-radius: 0 20px 20px 0; }
 .form:focus-visible { outline-offset: -6px; }
 
 /* ---------- About ---------- */
@@ -269,8 +274,9 @@ dialog :focus-visible { outline-color: #f6cf6f; }
   }
   .links.open a { padding-block: 12px; font-size: 20px; }
   .hero { flex-direction: column; height: auto; }
-  .forms { order: -1; flex: none; height: min(58svh, 560px); }
-  .form span { font-size: 14px; padding: 8px 12px; bottom: 16px; border-radius: 16px; white-space: normal; width: min-content; text-align: center; }
+  .forms { order: -1; flex: none; height: min(58svh, 560px); margin: 4px 20px 0; }
+  .form[aria-pressed="true"] { flex-grow: 2.8; }
+  .form span { font-size: 14px; padding: 8px 10px; bottom: 16px; border-radius: 16px; white-space: normal; width: min-content; text-align: center; }
   .intro { flex: none; gap: 16px; padding: 24px 20px 56px; }
   .split { grid-template-columns: 1fr; }
   .split .prose { order: -1; }
